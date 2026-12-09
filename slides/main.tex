@@ -1,0 +1,372 @@
+% BKK Traffic Pulse - final presentation, 2190513 Data Science, Chulalongkorn University
+% Compile with XeLaTeX (Overleaf: Menu -> Compiler -> XeLaTeX):   latexmk -xelatex main.tex
+% All charts in figures/ are exported from the dashboard code: python scripts/export_figures.py
+\documentclass[aspectratio=169,11pt]{beamer}
+\usetheme[progressbar=frametitle, numbering=fraction, block=fill]{metropolis}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{ragged2e}
+\usefonttheme{professionalfonts}
+\setsansfont{Fira Sans}[BoldFont={Fira Sans SemiBold}, ItalicFont={Fira Sans Italic}, BoldItalicFont={Fira Sans SemiBold Italic}]
+\newcolumntype{L}[1]{>{\RaggedRight\arraybackslash}p{#1}}
+\usepackage{tikz}
+\usetikzlibrary{positioning, calc, arrows.meta, shapes.geometric, fit, backgrounds}
+
+% ------------------------------------------------------------ colours (same palette as the dashboard)
+\definecolor{ink}{HTML}{1D1D1B}
+\definecolor{muted}{HTML}{77756E}
+\definecolor{ctx}{HTML}{B9B7AE}
+\definecolor{grid}{HTML}{E6E4DD}
+\definecolor{paper}{HTML}{FCFCFB}
+\definecolor{pblue}{HTML}{2A78D6}
+\definecolor{porange}{HTML}{EB6834}
+\definecolor{pnavy}{HTML}{14213D}
+
+\setbeamercolor{normal text}{fg=ink, bg=paper}
+\setbeamercolor{frametitle}{fg=ink, bg=paper}
+\setbeamercolor{progress bar}{fg=porange, bg=grid}
+\setbeamercolor{alerted text}{fg=porange}
+\setbeamercolor{example text}{fg=pblue}
+\setbeamercolor{title separator}{fg=porange}
+\setbeamercolor{background canvas}{bg=paper}
+\setbeamerfont{frametitle}{size=\large, series=\bfseries}
+\setbeamerfont{page number in head/foot}{size=\scriptsize}
+\setbeamertemplate{footline}{%
+  \hspace*{1.2em}{\scriptsize\color{muted}BKK Traffic Pulse \textperiodcentered{} 2190513 Data Science}%
+  \hfill{\scriptsize\color{muted}\insertframenumber/\inserttotalframenumber}\hspace*{1.2em}\vspace*{0.9em}}
+
+% ------------------------------------------------------------ helpers
+\newcommand{\kpi}[3][pblue]{% big number + label
+  \begin{minipage}[t]{\linewidth}\RaggedRight{\color{#1}\fontsize{22}{24}\selectfont\bfseries #2}\\[2pt]
+  {\footnotesize\color{muted}#3}\end{minipage}}
+\newcommand{\mnote}[1]{{\footnotesize\color{muted}#1}}
+\usepackage{etoolbox}
+\AtBeginEnvironment{column}{\RaggedRight}
+\newcommand{\hl}[1]{\textcolor{porange}{\textbf{#1}}}
+\newcommand{\bl}[1]{\textcolor{pblue}{\textbf{#1}}}
+
+% Browser-style frame around a dashboard screenshot
+\newcommand{\browser}[2]{%
+  \begin{tikzpicture}
+    \node[inner sep=0pt] (img) {\includegraphics[width=#1]{#2}};
+    \draw[grid, line width=0.6pt, rounded corners=2pt] ($(img.south west)+(-1pt,-1pt)$) rectangle ($(img.north east)+(1pt,9pt)$);
+    \fill[grid, rounded corners=2pt] ($(img.north west)+(-1pt,0)$) rectangle ($(img.north east)+(1pt,9pt)$);
+    \foreach \i/\c in {0/porange, 1/ctx, 2/ctx} \fill[\c] ($(img.north west)+(5pt+\i*6pt,4.5pt)$) circle (1.6pt);
+    \node[font=\tiny, text=muted, anchor=west] at ($(img.north west)+(26pt,4.5pt)$) {localhost:8501};
+  \end{tikzpicture}}
+
+% Architecture diagram; #1 = component to highlight (0 = none, 1..4)
+\tikzset{
+  comp/.style={draw=ctx, line width=0.7pt, rounded corners=3pt, fill=white, align=left,
+               text width=2.75cm, inner sep=5pt, font=\scriptsize},
+  hot/.style={draw=porange, line width=1.4pt, fill=porange!8},
+  src/.style={draw=none, fill=grid, rounded corners=3pt, align=left, text width=2.6cm, inner sep=5pt, font=\scriptsize},
+  flow/.style={-{Stealth[length=5pt]}, line width=0.9pt, color=muted},
+}
+\newcommand{\ctitle}[2]{{\color{#1}\bfseries #2}\\[1pt]}
+\newcommand{\arch}[1]{%
+\resizebox{\textwidth}{!}{\begin{tikzpicture}
+  \def\cs##1{\ifnum#1=##1 hot\else comp\fi}
+  \def\cc##1{\ifnum#1=##1 porange\else pblue\fi}
+  \node[src] (img) at (0,0.75) {\textbf{61,319 CCTV images}\\100 cameras, zip};
+  \node[src] (web) at (0,-0.75) {\textbf{Web scraping}\\Open-Meteo, OSM,\\Wikipedia};
+  \node[comp, \cs{1}, minimum height=2.9cm] (c1) at (3.35,0) {\ctitle{\cc{1}}{C1 Data engineering}
+     quality checks\\YOLO11s on Colab T4\\count cleaning\\scrape + join\\10-minute table};
+  \node[draw=ctx, cylinder, shape border rotate=90, aspect=0.25, minimum height=1.5cm, minimum width=1.6cm,
+        fill=white, font=\scriptsize, align=center, line width=0.7pt] (db) at (6.3,0) {processed\\tables};
+  \node[comp, \cs{2}, minimum height=2.9cm] (c2) at (9.25,0) {\ctitle{\cc{2}}{C2 Data science}
+     daily rhythm\\clustering\\rain + jams\\ML, GridSearchCV\\tracked in MLflow};
+  \node[comp, \cs{3}, minimum height=2.9cm] (c3) at (12.75,0) {\ctitle{\cc{3}}{C3 Dashboard}
+     Streamlit, 6 pages\\FastAPI service\\MCP server};
+  \node[comp, \cs{4}, text width=6.25cm, align=center] (c4) at (11.0,-2.35) {\ctitle{\cc{4}}{C4 Insights}
+     what it means for commuters and the city};
+  \draw[flow] (img.east) -- (c1.west |- img.east);
+  \draw[flow] (web.east) -- (c1.west |- web.east);
+  \draw[flow] (c1) -- (db); \draw[flow] (db) -- (c2); \draw[flow] (c2) -- (c3);
+  \draw[flow] (c2.south) -- (c2.south |- c4.north);
+  \draw[flow] (c3.south) -- (c3.south |- c4.north);
+\end{tikzpicture}}}
+
+\newcommand{\sectionframe}[3]{% component number, title, one line
+  \begin{frame}[plain, noframenumbering]
+    \vfill
+    {\color{porange}\footnotesize\bfseries COMPONENT #1}\\[2pt]
+    {\Large\bfseries #2}\\[2pt]
+    {\small\color{muted}#3}\\[18pt]
+    \centering\arch{#1}
+    \vfill
+  \end{frame}}
+
+% ------------------------------------------------------------ title
+\title{BKK Traffic Pulse}
+\subtitle{What 61,319 CCTV snapshots tell us about Bangkok's traffic}
+\author{Tom Linke \and Jacopo Franco Letterese}
+\institute{2190513 Data Science \textperiodcentered{} Chulalongkorn University}
+\date{Final project \textperiodcentered{} December 2026}
+
+\begin{document}
+
+% ============================================================ 1 title
+\begin{frame}[plain]
+  \begin{columns}[c]
+    \begin{column}{0.52\textwidth}
+      {\color{porange}\footnotesize\bfseries 2190513 DATA SCIENCE \textperiodcentered{} FINAL PROJECT}\\[6pt]
+      {\fontsize{26}{28}\selectfont\bfseries BKK Traffic Pulse}\\[8pt]
+      {\large\color{muted} What 61,319 CCTV snapshots tell us about Bangkok's traffic}\\[22pt]
+      {\small Tom Linke (6901055821)\\ Jacopo Franco Letterese (6901007721)}\\[4pt]
+      {\footnotesize\color{muted} Chulalongkorn University \textperiodcentered{} December 2026}
+    \end{column}
+    \begin{column}{0.46\textwidth}
+      \centering\includegraphics[width=\linewidth]{figures/map.pdf}\\[2pt]
+      \mnote{100 cameras over 6,100 OpenStreetMap places \textperiodcentered{} \hl{orange} = evening-rush corridors}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ 2 questions
+\begin{frame}{Four questions about one week of Bangkok traffic}
+  \vspace{4pt}
+  \begin{columns}[T]
+    \begin{column}{0.24\textwidth}\kpi{When?}{Which hours are busy, on weekdays and on weekends?}\end{column}
+    \begin{column}{0.24\textwidth}\kpi{Where?}{Do all roads follow the same rhythm, and both directions?}\end{column}
+    \begin{column}{0.24\textwidth}\kpi{Why?}{What do rain, markets and malls change?}\end{column}
+    \begin{column}{0.24\textwidth}\kpi[porange]{Next?}{Can we predict Low / Medium / High congestion?}\end{column}
+  \end{columns}
+  \vspace{10pt}
+  \begin{center}\includegraphics[height=3.1cm]{figures/cctv_day.jpg}\hspace{8pt}%
+  \includegraphics[height=3.1cm]{figures/cctv_night.jpg}\end{center}
+  \vspace{-4pt}\centering\mnote{Two of the raw snapshots, with our detector's boxes: day (left) and night (right)}
+\end{frame}
+
+% ============================================================ 3 data
+\begin{frame}{The raw data: a photo every 10 minutes, and nothing else}
+  \begin{columns}[T]
+    \begin{column}{0.30\textwidth}
+      \kpi{61,319}{images, 06:00--22:00}\\[6pt]
+      \kpi{100}{cameras across Bangkok}\\[6pt]
+      \kpi{7 days}{Tue 25 -- Mon 31 Aug 2026}\\[10pt]
+      \mnote{The only structure is the file name: camera id, Thai location name, local time}
+    \end{column}
+    \begin{column}{0.66\textwidth}
+      {\small\bfseries Five problems we had to solve first}\\[6pt]
+      \renewcommand{\arraystretch}{1.25}
+      \begin{tabular}{@{}L{0.34\linewidth}L{0.64\linewidth}@{}}
+        \bl{Duplicates, gaps} & \small 458 slots with two images; 5.2\,\% of camera-slots empty\\
+        \bl{Broken frames}    & \small 497 blank images; 1,476 frames where the camera turned\\
+        \bl{Only pixels}      & \small no counts or labels: a detector must count the vehicles\\
+        \bl{Blur and night}   & \small far end of the road unreadable; dark after 18:30\\
+        \bl{Thai-only names}  & \small no English names or districts; 34 records fixed\\
+      \end{tabular}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ 4 scraping
+\begin{frame}{Five scraped datasets give every camera context}
+  \centering
+  \begin{tikzpicture}[
+      s/.style={draw=ctx, line width=0.7pt, rounded corners=3pt, fill=white, text width=3.55cm, align=left,
+                inner sep=5pt, font=\scriptsize},
+      lk/.style={line width=0.8pt, color=ctx}]
+    \node[circle, fill=pblue, text=white, font=\small\bfseries, minimum size=1.7cm, align=center] (cam) at (0,0) {camera\\+ time};
+    \node[s] (w)  at (-4.6, 1.35) {\textbf{Hourly weather}\\Open-Meteo archive API\\{\color{muted}rain effect, model features}};
+    \node[s] (aq) at (-4.6,-1.35) {\textbf{Air quality, PM2.5}\\Open-Meteo air-quality API\\{\color{muted}PM2.5 vs traffic}};
+    \node[s] (p)  at ( 4.6, 1.75) {\textbf{6,100 points of interest}\\OSM Overpass API\\{\color{muted}malls, markets, schools nearby}};
+    \node[s] (n)  at ( 4.6, 0)    {\textbf{Address and district}\\OSM Nominatim, 1 req/s\\{\color{muted}English names, district join}};
+    \node[s] (wk) at ( 4.6,-1.75) {\textbf{District population}\\Wikipedia, BeautifulSoup\\{\color{muted}cross-checked with read\_html}};
+    \foreach \x in {w,aq} \draw[lk] (cam) -- (\x.east);
+    \foreach \x in {p,n,wk} \draw[lk] (cam) -- (\x.west);
+  \end{tikzpicture}\\[10pt]
+  \mnote{3 providers \textperiodcentered{} all responses cached \textperiodcentered{} \bl{100 / 100} cameras matched to a district \textperiodcentered{} OSM roads failed (servers overloaded)}
+\end{frame}
+
+% ============================================================ 5 architecture
+\begin{frame}{Architecture: four components, one pipeline}
+  \vspace{6pt}\centering\arch{0}\\[14pt]
+  \mnote{Everything runs from one command (\texttt{python -m src.pipeline all}); every step writes a parquet file the next one reads}
+\end{frame}
+
+% ============================================================ C1
+\sectionframe{1}{Data engineering}{From raw images to one clean table, one row per camera and 10 minutes}
+
+\begin{frame}{From 61,319 files to 63,700 camera-slots}
+  \centering
+  \begin{tikzpicture}[
+      st/.style={draw=ctx, line width=0.7pt, rounded corners=3pt, fill=white, text width=2.25cm, align=center,
+                 inner sep=6pt, font=\scriptsize, minimum height=1.55cm},
+      ar/.style={-{Stealth[length=5pt]}, line width=0.9pt, color=muted}]
+    \node[st] (a) at (0,0)    {{\color{pblue}\large\bfseries 61,319}\\files in the zip};
+    \node[st] (b) at (2.95,0) {{\color{pblue}\large\bfseries 60,861}\\after 458 duplicate slots};
+    \node[st] (c) at (5.9,0)  {{\color{pblue}\large\bfseries 60,364}\\valid frames (99.2\,\%)};
+    \node[st] (d) at (8.85,0) {{\color{pblue}\large\bfseries 405,507}\\vehicles by YOLO11s};
+    \node[st, draw=porange, line width=1.2pt] (e) at (11.8,0) {{\color{porange}\large\bfseries 63,700}\\camera-slots};
+    \foreach \u/\v in {a/b,b/c,c/d,d/e} \draw[ar] (\u) -- (\v);
+    % composition of the slot table (stacked bar, to scale)
+    \def\W{13.3}
+    \begin{scope}[shift={(-1.3,-1.85)}]
+      \fill[pblue] (0,0) rectangle (\W*0.948,0.42);
+      \fill[pblue!45] (\W*0.948,0) rectangle (\W*0.968,0.42);
+      \fill[ctx] (\W*0.968,0) rectangle (\W,0.42);
+      \node[font=\scriptsize, text=white, anchor=west] at (0.15,0.21) {\bfseries observed 94.8\,\%};
+      \node[font=\scriptsize, text=muted, anchor=north east] at (\W,-0.06) {interpolated ($\le$30 min) 2.0\,\% \textperiodcentered{} camera median 3.2\,\%};
+    \end{scope}
+  \end{tikzpicture}\\[14pt]
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}\mnote{\bl{Quality checks per frame:} brightness, contrast, sharpness, glare, md5 for frozen images, dHash for a turned camera, sun elevation for day / twilight / night}\end{column}
+    \begin{column}{0.47\textwidth}\mnote{\hl{Lessons:} a brightness-by-hour plot showed our time-zone shift was wrong; 15-minute slots lost a third of the images, so we moved to 10 minutes}\end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Detections are not traffic yet: four cleaning rules}
+  \vspace{6pt}
+  \begin{columns}[T]
+    \begin{column}{0.235\textwidth}\kpi{3,872}{parked boxes removed\\(same place all day)}\end{column}
+    \begin{column}{0.235\textwidth}\kpi{33,980}{riders counted as motorbikes\\(YOLO sees the person)}\end{column}
+    \begin{column}{0.235\textwidth}\kpi{1 mask}{per camera, learned from where vehicles appear}\end{column}
+    \begin{column}{0.235\textwidth}\kpi[porange]{PCU}{one load number: car 1, motorbike 0.33, bus 2.5, truck 2}\end{column}
+  \end{columns}
+  \vspace{24pt}
+  \begin{columns}[T]
+    \begin{column}{0.47\textwidth}
+      {\small\bfseries Comparable cameras}\\[2pt]
+      \mnote{Every camera sees a different piece of road. Congestion index = PCU percentile \emph{within} the camera; Low / Medium / High at the 40th and 80th percentile.}
+    \end{column}
+    \begin{column}{0.47\textwidth}
+      {\small\bfseries No leakage}\\[2pt]
+      \mnote{Gaps are filled only for analysis. The target is never imputed, and the percentile cuts come from training days only.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{The detector misses motorbikes, so we only compare a camera with itself}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries Share of hand-counted vehicles found}\\[2pt]
+      \mnote{69 images counted by hand, by light condition}\\[4pt]
+      \includegraphics[width=\linewidth]{figures/detector.pdf}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries Vehicle mix, corrected for misses}\\[2pt]
+      \mnote{detected shares divided by each class's recall}\\[4pt]
+      \includegraphics[width=\linewidth]{figures/mix.pdf}\\[8pt]
+      \mnote{Motorbikes are about \hl{one third} of traffic, not one sixth. Night counts are weak, so we read evening drops with care.}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ============================================================ C2
+\sectionframe{2}{Data science}{Patterns, clusters, weather effects and machine learning}
+
+\begin{frame}{No lunch dip: weekdays stay 11--42\,\% above average from 07:00 to 18:00}
+  \centering\includegraphics[width=0.94\textwidth]{figures/rhythm.pdf}\\[2pt]
+  \mnote{Traffic divided by each camera's own weekly mean, then averaged over 100 cameras, so highways and small streets count equally}
+\end{frame}
+
+\begin{frame}{Two kinds of roads, and the direction matters}
+  \begin{columns}[T]
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries KMeans on each camera's daily shape}\\[2pt]
+      \mnote{silhouette \bl{0.48} at $k=2$, $\le 0.18$ for $k=3\dots7$}\\[2pt]
+      \includegraphics[width=\linewidth]{figures/clusters.pdf}
+    \end{column}
+    \begin{column}{0.49\textwidth}
+      {\small\bfseries Same junction, opposite directions}\\[2pt]
+      \mnote{Criminal Court, Ratchadaphisek Rd.: AM/PM ratio \hl{2.38} vs \bl{1.15}}\\[2pt]
+      \includegraphics[width=\linewidth]{figures/direction.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Weekends are 20\,\% quieter, except near markets}
+  \centering\includegraphics[width=0.94\textwidth]{figures/weekend.pdf}\\[2pt]
+  \mnote{94 of 100 cameras are quieter on Saturday and Sunday (07--21\,h). The change correlates with malls and markets within 500\,m (OSM): $r=0.29$.}
+\end{frame}
+
+\begin{frame}{Heavy rain: the same cars, fuller roads, more jams}
+  \begin{columns}[T]
+    \begin{column}{0.53\textwidth}
+      {\small\bfseries $\ge$\,2\,mm/h: occupancy \bl{+2.9\,\%}, count unchanged}\\[2pt]
+      \mnote{matched on camera, hour and day type; 95\,\% bootstrap CI}\\[4pt]
+      \includegraphics[width=0.95\linewidth]{figures/rain_ci.pdf}
+    \end{column}
+    \begin{column}{0.44\textwidth}
+      {\small\bfseries Rainiest day, most jams (7 days only)}\\[2pt]
+      \mnote{jam = load far above the camera's usual (IQR rule)}\\[4pt]
+      \includegraphics[width=0.95\linewidth]{figures/jams.pdf}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Predicting Low / Medium / High: 2.5$\times$ the baseline}
+  \begin{tikzpicture}[x=0.95cm]
+    \foreach \d/\l in {0/Tue 25,1/Wed 26,2/Thu 27,3/Fri 28,4/Sat 29,5/Sun 30} {
+      \fill[pblue!15] (\d*1.55,0) rectangle ++(1.45,0.5); \node[font=\scriptsize] at (\d*1.55+0.725,0.25) {\l};}
+    \fill[porange] (6*1.55,0) rectangle ++(1.45,0.5); \node[font=\scriptsize\bfseries, text=white] at (6*1.55+0.725,0.25) {Mon 31};
+    \node[font=\scriptsize, text=muted, anchor=north west] at (0,-0.08) {training: GridSearchCV, leave one day out, macro F1};
+    \node[font=\scriptsize, text=porange, anchor=south] at (6*1.55+0.725,0.52) {test, used once};
+  \end{tikzpicture}\\[8pt]
+  \centering\includegraphics[width=0.76\textwidth]{figures/models.pdf}\\[-2pt]
+  \mnote{grey: LogReg, KNN, tree, boosting \textperiodcentered{} ceiling: a snapshot catches the traffic light at a random phase}
+\end{frame}
+
+% ============================================================ C3
+\sectionframe{3}{Dashboard and serving}{The same figures, interactive: Streamlit, FastAPI and an MCP server}
+
+\begin{frame}{One dashboard, one API, one interface for AI agents}
+  \begin{columns}[T]
+    \begin{column}{0.62\textwidth}
+      \browser{0.9\linewidth}{figures/dash_weather_and_air.jpg}
+    \end{column}
+    \begin{column}{0.35\textwidth}
+      {\small\bfseries Streamlit, 6 pages}\\
+      \mnote{map + hour slider, camera explorer, patterns, weather, predictor, data quality}\\[8pt]
+      {\small\bfseries FastAPI}\\
+      {\scriptsize\ttfamily\color{muted}/cameras \quad /hotspots\\ /cameras/\{id\}/profile \quad /predict}\\[8pt]
+      {\small\bfseries MCP server}\\
+      \mnote{the same functions as tools, so an assistant can ask \emph{``where is it busy at 5\,pm when it rains?''}}
+    \end{column}
+  \end{columns}
+  \vspace{2pt}
+  {\scriptsize\color{muted}Class design rules: KPI with context top-left \textperiodcentered{} chart follows the question \textperiodcentered{} 60--30--10 colour}
+\end{frame}
+
+\begin{frame}{Live demo}
+  \begin{columns}[c]
+    \begin{column}{0.49\textwidth}\browser{\linewidth}{figures/dash_camera_explorer.jpg}\end{column}
+    \begin{column}{0.49\textwidth}\browser{\linewidth}{figures/dash_data_quality.jpg}\end{column}
+  \end{columns}
+  \vspace{10pt}\centering
+  \mnote{Home: slide the hour from 08 to 17 \textperiodcentered{} Camera Explorer: Chatuchak (176) \textperiodcentered{} Patterns \textperiodcentered{} Weather \textperiodcentered{} Predictor: rain on / off \textperiodcentered{} Data Quality}
+\end{frame}
+
+% ============================================================ C4
+\sectionframe{4}{Insights}{What the numbers mean, and where the data is too weak to say}
+
+\begin{frame}{Five findings}
+  \vspace{-6pt}\renewcommand{\arraystretch}{1.12}
+  \begin{tabular}{@{}L{0.2\textwidth}L{0.4\textwidth}L{0.36\textwidth}@{}}
+    \scriptsize\textcolor{muted}{EVIDENCE} & \scriptsize\textcolor{muted}{FINDING} & \scriptsize\textcolor{muted}{SO WHAT}\\
+    \bl{+11--42\,\%}    & \footnotesize Rush hour lasts all day on weekdays     & \footnotesize\textcolor{muted}{route choice matters more than leaving time}\\
+    \hl{7 corridors}    & \footnotesize spike to 2.6$\times$ their mean at 17:00 & \footnotesize\textcolor{muted}{signal timing and enforcement 16--18\,h}\\
+    \bl{2.38 vs 1.15}   & \footnotesize opposite directions, different peaks     & \footnotesize\textcolor{muted}{plan per approach, not per junction}\\
+    \bl{$-$20\,\%\,/\,+25\,\%} & \footnotesize city vs Chatuchak on weekends     & \footnotesize\textcolor{muted}{market-aware weekend traffic plans}\\
+    \bl{+2.9\,\%}       & \footnotesize occupancy in rain $\ge$ 2\,mm/h; most jams on the rainiest day & \footnotesize\textcolor{muted}{rain alerts only for heavy rain}\\
+  \end{tabular}\\[6pt]
+  \mnote{\textbf{Limits:} 1 week, rainy season \textperiodcentered{} 06--22\,h \textperiodcentered{} $\sim$25\,km weather grid \textperiodcentered{} weak night and motorbike detection \textperiodcentered{} no road network}
+\end{frame}
+
+\begin{frame}{Gen AI usage}
+  \begin{columns}[T]
+    \begin{column}{0.58\textwidth}
+      \small We used \textbf{Claude} (Anthropic) to plan the pipeline, write first drafts of the code, notebooks and dashboard, and draft the slides.\\[8pt]
+      We ran every notebook on the real data, hand-labelled the validation images, found and fixed the problems (time zone, slot size, scraping failures, cluster naming) and checked every number against our own outputs.
+    \end{column}
+    \begin{column}{0.38\textwidth}
+      \mnote{Code, data and slides (PDF)}\\ {\small Google Drive, link in the\\ video description}\\[22pt]
+      {\color{porange}\Large\bfseries Thank you}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\end{document}

@@ -1,0 +1,172 @@
+{
+  "inventory": {
+    "files_total": 61319,
+    "unknown_camera": 0,
+    "no_timestamp": 0,
+    "empty_files": 0,
+    "duplicate_slot": 458,
+    "median_interval_min": 10.0,
+    "cameras_with_count_mismatch": 0,
+    "files_clean": 60861
+  },
+  "metadata": {
+    "cameras": 100,
+    "values_fixed": 34,
+    "names_from_thai": 5
+  },
+  "quality": {
+    "frames": 60861,
+    "valid": 60364,
+    "unreadable": 0,
+    "blank": 497,
+    "frozen": 0,
+    "placeholder": 0,
+    "view_shift": 1476,
+    "tz_shift_h": 0,
+    "hours_covered": "06:00-21:59",
+    "brightness_by_hour": {
+      "6": 124.3,
+      "7": 139.3,
+      "8": 127.8,
+      "9": 124.1,
+      "10": 124.1,
+      "11": 124.1,
+      "12": 123.8,
+      "13": 123.8,
+      "14": 123.4,
+      "15": 123.0,
+      "16": 122.4,
+      "17": 121.7,
+      "18": 115.2,
+      "19": 105.1,
+      "20": 105.4,
+      "21": 105.5
+    },
+    "light": {
+      "day": 46345,
+      "night": 9003,
+      "twilight": 5513
+    }
+  },
+  "detection": {
+    "frames_with_counts": 60364,
+    "vehicles": 405507,
+    "parked_boxes_removed": 3872,
+    "persons_counted_as_motorcycle": 33980
+  },
+  "slots": {
+    "rows": 63700,
+    "imputation": {
+      "none": 60364,
+      "group_median": 2033,
+      "interpolated": 1303
+    },
+    "frame_status": {
+      "ok": 60364,
+      "no_image": 2839,
+      "invalid_image": 497
+    }
+  },
+  "external": {
+    "pois": 6100,
+    "roads_found": 0,
+    "districts_matched": 100,
+    "names_filled_from_osm": 0
+  },
+  "insights": {
+    "cameras": 100,
+    "observed_slots": 60364,
+    "coverage_pct": 94.7629513343799,
+    "vehicles_counted": 405507,
+    "moto_share_pct": 15.410584774122272,
+    "am_peak": 7.666666666666667,
+    "pm_peak": 17.5,
+    "k_clusters": 2,
+    "silhouette": {
+      "2": 0.48316983907397654,
+      "3": 0.18399039003874548,
+      "4": 0.17811887957572267,
+      "5": 0.1522416518387784,
+      "6": 0.15937415172623956,
+      "7": 0.16692698876214607
+    },
+    "cluster_sizes": {
+      "C1 All-day plateau": 93,
+      "C2 Evening-peak (outbound), quiet weekends": 7
+    },
+    "rain_effect": [
+      {
+        "metric": "pcu",
+        "n_rainy_slots": 17158,
+        "change": 0.006568383490757501,
+        "ci_low": -0.0026451207436081338,
+        "ci_high": 0.015842880029901196,
+        "unit": "relative",
+        "threshold_mm": 0.5
+      },
+      {
+        "metric": "n_vehicle",
+        "n_rainy_slots": 17158,
+        "change": 0.002704285732088696,
+        "ci_low": -0.006082821413688069,
+        "ci_high": 0.01077574482652333,
+        "unit": "relative",
+        "threshold_mm": 0.5
+      },
+      {
+        "metric": "occupancy",
+        "n_rainy_slots": 17158,
+        "change": 0.01109270295578102,
+        "ci_low": -0.001105574279748686,
+        "ci_high": 0.022470241640375217,
+        "unit": "relative",
+        "threshold_mm": 0.5
+      },
+      {
+        "metric": "moto_share",
+        "n_rainy_slots": 15289,
+        "change": 0.007593748427626468,
+        "ci_low": 0.003912159758959055,
+        "ci_high": 0.011447500258966027,
+        "unit": "percentage points",
+        "threshold_mm": 0.5
+      },
+      {
+        "metric": "pcu",
+        "n_rainy_slots": 4915,
+        "change": 0.01851247960917557,
+        "ci_low": 0.0013472128919307439,
+        "ci_high": 0.03536242347856368,
+        "unit": "relative",
+        "threshold_mm": 2.0
+      },
+      {
+        "metric": "n_vehicle",
+        "n_rainy_slots": 4915,
+        "change": 0.008484746992659664,
+        "ci_low": -0.006812311639566995,
+        "ci_high": 0.025358222784116057,
+        "unit": "relative",
+        "threshold_mm": 2.0
+      },
+      {
+        "metric": "occupancy",
+        "n_rainy_slots": 4915,
+        "change": 0.028529148870849008,
+        "ci_low": 0.005466279501944993,
+        "ci_high": 0.051328628136932994,
+        "unit": "relative",
+        "threshold_mm": 2.0
+      },
+      {
+        "metric": "moto_share",
+        "n_rainy_slots": 4535,
+        "change": 0.012619004765698908,
+        "ci_low": 0.006320896639731206,
+        "ci_high": 0.01972847737936372,
+        "unit": "percentage points",
+        "threshold_mm": 2.0
+      }
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+# Colab already has pandas, numpy, scikit-learn, opencv, torch, requests, bs4, lxml, plotly
+ultralytics>=8.3
+pyarrow
+gdown
+mlflow
+fastapi
+httpx

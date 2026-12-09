@@ -1,0 +1,45 @@
+digraph G {
+  rankdir=LR; bgcolor="white"; nodesep=0.25; ranksep=0.45;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=11, color="#c3c2b7", fillcolor="#ffffff", penwidth=1.2];
+  edge [color="#52514e", arrowsize=0.7, penwidth=1.1];
+
+  subgraph cluster_src { label="Inputs"; fontname="Helvetica-Bold"; fontsize=12; color="#e1e0d9"; style="rounded";
+    zip [label="61,000 CCTV images\n100 BMA cameras, every 15 min\n(cctv_images.zip, 1.6 GB)"];
+    csv [label="cctv_info.csv\ncamera names, lat/lon"];
+  }
+  subgraph cluster_scrape { label="Required task: web scraping / APIs"; fontname="Helvetica-Bold"; fontsize=12; color="#eb6834"; style="rounded";
+    wx [label="Open-Meteo API\nrain, temperature, PM2.5", fillcolor="#fdf0ea"];
+    osm [label="OpenStreetMap Overpass\nPOIs, road class, lanes", fillcolor="#fdf0ea"];
+    nom [label="Nominatim API\ncamera -> district", fillcolor="#fdf0ea"];
+    wiki [label="Wikipedia (BeautifulSoup)\ndistrict population", fillcolor="#fdf0ea"];
+  }
+  subgraph cluster_de { label="Component 1 - Data engineering"; fontname="Helvetica-Bold"; fontsize=12; color="#2a78d6"; style="rounded";
+    inv [label="Inventory\ncamera + time from file name\n15-min slots", fillcolor="#eaf2fc"];
+    qual [label="Quality checks\nfrozen / blank / moved camera\nbrightness, blur, day-night", fillcolor="#eaf2fc"];
+    det [label="YOLO11 detection\n(pretrained, transfer learning)", fillcolor="#eaf2fc"];
+    cnt [label="Count cleaning\nparked cars, riders, road mask\nPCU + occupancy", fillcolor="#eaf2fc"];
+    meta [label="Metadata cleaning\nplaceholders, directions, sites", fillcolor="#eaf2fc"];
+    slots [label="Analysis table\ncamera x 15 min, imputation flags\ncongestion index", fillcolor="#d5e6fa"];
+  }
+  subgraph cluster_ds { label="Component 2 - Data science"; fontname="Helvetica-Bold"; fontsize=12; color="#1baf7a"; style="rounded";
+    pat [label="Patterns\npeaks, weekend, direction pairs", fillcolor="#e8f7f1"];
+    clu [label="KMeans clustering\nof daily profiles", fillcolor="#e8f7f1"];
+    rain [label="Rain effect\nmatched comparison + bootstrap", fillcolor="#e8f7f1"];
+    anom [label="Anomalies\nIQR per camera-hour", fillcolor="#e8f7f1"];
+    ml [label="Congestion classifier\nPipeline + GridSearchCV\nleave-one-day-out CV", fillcolor="#e8f7f1"];
+  }
+  subgraph cluster_out { label="Components 3-4 + extras"; fontname="Helvetica-Bold"; fontsize=12; color="#6250d6"; style="rounded";
+    app [label="Streamlit dashboard\n6 pages", fillcolor="#efedfb"];
+    ins [label="Insights\n(Component 4)", fillcolor="#efedfb"];
+    mlf [label="MLflow\ntrack - register - serve", fillcolor="#efedfb"];
+    api [label="FastAPI REST API\n/predict /hotspots", fillcolor="#efedfb"];
+    mcp [label="MCP server\nAI assistants query the data", fillcolor="#efedfb"];
+  }
+  zip -> inv -> qual -> det -> cnt -> slots;
+  csv -> meta -> slots;
+  wx -> slots; osm -> meta [style=dashed]; nom -> meta [style=dashed]; wiki -> meta [style=dashed];
+  slots -> pat; slots -> clu; slots -> rain; slots -> anom; slots -> ml;
+  pat -> app; clu -> app; rain -> app; anom -> app; ml -> app;
+  pat -> ins; clu -> ins; rain -> ins;
+  ml -> mlf -> api; api -> mcp [label=" same service", fontsize=9, fontname="Helvetica"];
+}

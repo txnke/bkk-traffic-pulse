@@ -1,0 +1,24 @@
+# raw images and big intermediate files stay out of git (download from the course Drive)
+data/raw/
+data/interim/detections/
+data/interim/inventory.parquet
+data/external/cache/
+data/SYNTHETIC_DEMO
+# local environments and caches
+.venv/
+venv/
+mlruns/
+*.pt
+__pycache__/
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+slides/*.aux
+slides/*.log
+slides/*.nav
+slides/*.out
+slides/*.snm
+slides/*.toc
+slides/*.fls
+slides/*.fdb_latexmk
+slides/*.xdv

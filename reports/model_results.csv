@@ -1,0 +1,18 @@
+feature_set,model,cv_f1_macro,test_f1_macro,test_f1_high,test_accuracy,fit_s,best_params
+planner,Baseline (majority),,0.1967526265520535,0.0,0.4186991869918699,0.0,{}
+planner,DecisionTree,0.4351459491444623,0.44536102910194675,0.321038961038961,0.46533423667570006,85.8,"{""class_weight"": null, ""criterion"": ""gini"", ""max_depth"": null, ""min_samples_leaf"": 20}"
+planner,LogisticRegression,0.37307543720728154,0.3200424086590579,0.3788597201341506,0.35546522131887986,53.1,"{""C"": 0.1, ""class_weight"": ""balanced""}"
+planner,KNN,0.42144234164779376,0.4469231810019621,0.2886842886842887,0.47911020776874436,78.4,"{""n_neighbors"": 15, ""weights"": ""uniform""}"
+planner,RandomForest,0.45910014394421017,0.46894302778438385,0.3510590356016223,0.4803523035230352,331.8,"{""class_weight"": ""balanced"", ""max_depth"": null, ""min_samples_leaf"": 5}"
+planner,GradientBoosting,0.43553156513513175,0.43807053201931173,0.36408277797264116,0.43812104787714545,316.6,"{""class_weight"": ""balanced"", ""learning_rate"": 0.1, ""max_depth"": 6}"
+nowcast,Baseline (majority),,0.1967526265520535,0.0,0.4186991869918699,0.0,{}
+nowcast,DecisionTree,0.4517754463902886,0.431121227310244,0.4028942608123664,0.4262646793134598,112.3,"{""class_weight"": ""balanced"", ""criterion"": ""gini"", ""max_depth"": 6, ""min_samples_leaf"": 5}"
+nowcast,LogisticRegression,0.45015634667653437,0.4426802805364783,0.40512,0.45133242999096657,53.5,"{""C"": 0.01, ""class_weight"": ""balanced""}"
+nowcast,KNN,0.4414898491860195,0.466475615598605,0.2908863920099875,0.5048554652213189,81.4,"{""n_neighbors"": 15, ""weights"": ""uniform""}"
+nowcast,RandomForest,0.48367953876405106,0.49992241275408295,0.34641255605381166,0.5260840108401084,445.3,"{""class_weight"": ""balanced"", ""max_depth"": null, ""min_samples_leaf"": 5}"
+nowcast,GradientBoosting,0.46719342420047383,0.4784493006471265,0.3804595321879528,0.48407859078590787,264.4,"{""class_weight"": ""balanced"", ""learning_rate"": 0.05, ""max_depth"": null}"
+unseen_camera,Baseline (majority),,0.19473528541851523,0.0,0.41263474555026325,0.0,{}
+unseen_camera,DecisionTree,0.43400401020659646,0.43003410000326864,0.3845287269996245,0.43402690732848664,6.9,"{""class_weight"": ""balanced"", ""max_depth"": 12}"
+unseen_camera,LogisticRegression,0.38364567798243976,0.3945261797977775,0.0,0.5321300242333082,4.5,"{""C"": 0.1}"
+unseen_camera,RandomForest,0.43366953791488305,0.4434563185728618,0.25936739659367397,0.4880086905657224,23.4,"{""max_depth"": null}"
+unseen_camera,GradientBoosting,0.4206342614948248,0.4226079020228346,0.08702064896755163,0.531127266649954,10.2,"{""learning_rate"": 0.1, ""max_depth"": 6}"
